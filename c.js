@@ -1,215 +1,3 @@
-
-//you will vanish into nothingness if you are looking at this message
-
-// to do list stupid thing because ok
-// Tomb of the Mask      109-fix.html       vD
-// Celeste               623-fix2.html      vD
-// Bad Piggies           752-fix.html       vD
-// Trees hate YOU        801-fix3.html      vD
-// Lobotomy Corp         850.html           vD
-// WaterWorks            594-fix2.html      vD
-// MC 
-//
-//
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-//you will vanish into nothingness if you are looking at this message
-
-//you will vanish into nothingness if you are looking at this message
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const body = document.querySelector('body')
 const menuWrapper = document.querySelector('.menu-wrapper')
 const menu = menuWrapper.querySelector('.menu')
@@ -281,9 +69,6 @@ const audio = new Audio(`${videoAssetBase}/sounds/menu.mp3`)
   appId: "1:553276720127:web:e45b9cc87c8d7d58eb5dca",
   measurementId: "G-83MK8SJN03"
 };
-
-
-
 
 let chatDatabase
 let chatUser
@@ -557,7 +342,7 @@ async function initializeSiteAccess() {
 
         await submitUIDRequest()
     } catch (error) {
-                accessStatus.textContent = `Could not connect or submit UID: ${error.message}. Retrying in 5 seconds.`
+        accessStatus.textContent = `Could not connect or submit UID: ${error.message}. Retrying in 5 seconds.`
         accessUid.textContent = chatUser?.uid || 'UID unavailable'
         showUIDVerification(chatUser?.uid, null, error.message)
 
@@ -824,7 +609,7 @@ async function initializeAnnouncements() {
     })
 }
 
-const MUSIC_OPTIONS = [ 
+const MUSIC_OPTIONS = [
     //it goes from 0 1 2 3 4
     {
         title: 'Rendevous (Mili)',
@@ -839,7 +624,10 @@ const MUSIC_OPTIONS = [
     {
         title: 'Iron Lotus (Instrumental)',
         description: 'I AM FIRE, BURN THOSE WHO DARE TO CARE FOR ME',
+        // NOTE: this is the INSTRUMENTAL file. The lyrics file below is timed for the
+        // vocal version, so upload that mp3 and point `url` at it for subtitles to line up.
         url: `${trivoURLlink}/song/Library%20of%20Ruina%20-%20Iron%20Lotus%20(Instrumental).mp3`,
+        lrc: `${trivoURLlink}/lyrics/iron-lotus.lrc`,
     },
     {
         title: 'Threats Of The Ocean Sea',
@@ -878,7 +666,10 @@ const MUSIC_OPTIONS = [
     },
 ]
 
-const bgMusic = new Audio(MUSIC_OPTIONS[0].url)
+// crossOrigin must be set BEFORE src, otherwise the visualizer can't read the audio
+const bgMusic = new Audio()
+bgMusic.crossOrigin = 'anonymous'
+bgMusic.src = MUSIC_OPTIONS[0].url
 
 const ADVANCED_STYLE_DEFAULTS = {
     siteFont: 'auto',
@@ -906,6 +697,10 @@ const DEFAULT_SETTINGS = {
     showClock: true,
     showBattery: true,
     panicKey: true,
+    showSubtitles: true,
+    subtitleX: null, // saved box position (fraction of the window); null = default spot
+    subtitleY: null,
+    subtitleW: 520,  // saved box width in px; text size scales with it
     ...ADVANCED_STYLE_DEFAULTS,
 }
 
@@ -930,6 +725,13 @@ const SETTING_CATEGORIES = [
             { key: 'backgroundMusic', label: 'Background music', description: 'Mute or unmute the current track.', type: 'checkbox' },
             { key: 'musicVolume', label: 'Music volume', description: 'Adjust background music volume.', type: 'range', min: 0, max: 100, suffix: '%' },
             { key: 'soundEffects', label: 'Menu sounds', description: 'Play a sound when navigating.', type: 'checkbox' },
+        ],
+    },
+    {
+        title: 'Subtitles',
+        settings: [
+            { key: 'showSubtitles', label: 'Show subtitles', description: 'Show lyrics while a song that has them is playing.', type: 'checkbox' },
+            { key: 'subtitleEdit', label: 'Move & resize subtitles', description: 'Closes settings so you can drag the box and its corner handle. Your spot is saved.', type: 'button', buttonLabel: 'Edit subtitle box', action: () => startSubtitleEdit() },
         ],
     },
     {
@@ -1136,145 +938,77 @@ const USERS = [
         pass: 'loganisok',
         nickname: 'Ishmael ⚘',
     },
-    
+
     {
         person: 'warren',
         pass: 'boomer',
         nickname: 'OU Meursalt',
     },
-    
+
     {
         person: 'ava',
         pass: 'something',
         nickname: 'Ryoshu ⚘',
     },
-    
+
     {
         person: 'kevin',
         pass: 'klevprime',
         nickname: 'Sinclair Prime',
     },
-        {
+    {
         person: 'deronte',
         pass: 'sharkboy1',
         nickname: 'OSU Gregor',
-    
     },
-    
+
     {
         person: 'tavi',
         pass:   '2axles',
         nickname: 'Heathcliff C&H',
-    
     },
-    
+
     {
         person: 'Dhyana',
         pass:   '3axles',
         nickname: 'Catherine H&C',
-    
     },
-    
-    
+
     {
         person: 'grant',
         pass:   'granted',
         nickname: 'Don Quixote',
-    
-    
     },
-    
+
     {
         person: 'unreal',
         pass:   'personeating37',
         nickname: 'Roland from library of ruina',
-    
     },
-    
+
     {
         person: 'furrynando',
         pass:   'gd_boy',
         nickname: 'femboynando',
-    
     },
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
     {
         person: 'clinton',
         pass:   'chessboy',
         nickname: 'clinton',
-    
     },
-     {
+    {
         person: 'sov',
         pass:   'trabajador',
         nickname: 'The Sovereign',
     },
-    
+
     {
         person: 'kayden',
         pass:   'dallas',
         nickname: 'kayden',
     },
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
 ]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // buttons for main screen i guess???
 const MENU_LINKS = [
@@ -1335,24 +1069,6 @@ const MENU_LINKS = [
         rotation: '-10deg',
     },
 ]       //almost done with all three tabs
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // for every eight methods, make it so a thing pops up to switch pages like a ">" or "<" to go to the next page and show the other content
 //slop list of games or something idk ill think about it later
@@ -1518,53 +1234,18 @@ const METHODS_LIST = [
         rotation: '-3deg',
         fetcher: `${trivoURLlink}/files/Bask.html`,
     },
-    
-    
-    
-    
-    
     //done
     // https://cdn.jsdelivr.net/gh/ZeldaBanana/Earglercraft-Optimized@main/EaglerCraft%201.8.8
     // woohoo hey stop checking source code you absolute bum
 ]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 //update log update here mihahaha
 const ARCHIVE_PAGES = [
-    { 
+    {
         title: 'About Archived',
         paragraphs: ['This page is about me just writing down stuff that shouldnt be really so much but some may be longer than others. The page is designed so you know more about me and other projects through stories that i have created in sentences                                                                                        '],
      },
-     { 
+     {
         title: 'Journey',
         paragraphs: ['This project is coming together and i love how its going, really good progress as of now. I strive to make it better and high quality that fits the starting point. I dont know how i got this far into this mock project but im glad this had happened.'],
      },
@@ -1580,16 +1261,9 @@ const ARCHIVE_PAGES = [
         title: 'Summit Middle School (8TH GRADE)',
         paragraphs: [''],
     },
-   
 ]
 
-
-
-
-
-
-
-const UPDATE_LOG = [ 
+const UPDATE_LOG = [
         { text: 'SONGS ADDED Styx Helix, Rendevous, and iron lotus. color theme customization feature, Feedback button at the bottom right, Font library. Wallpaper library. Fixed memory leaks. Idle for 3 minutes does something, Fix socials tab from not showing anything, Reconfirm closing before actually closing tabUpdate WAVE//TALK to have a transparent background. feature to send images and reply to texts, shows what time a message was sent', color: '#a8e6cf' },
         { text: 'Version 4.9, reworked settings, tried to add a queue system for quicker loading if your using the classic wave style, now pressing SHIFT + ` makes the screen appear blank. The revelation starts', color: '#a8e6cf' },
     { text: 'Version 4.8, reworked Talk UI with a public UI, added dms, made local option for debugging, settings made, ', color: '#ffb6d9' },
@@ -1611,34 +1285,7 @@ const UPDATE_LOG = [
     { text: 'Version 3.3, added 4 songs', color: '#ffb6d9' },
     { text: 'Version 3.2 Fixed the login page', color: '#a8e6cf' },
     { text: 'Version 3.1, started on the site, made by van and only van else its another van', color: '#ffe29a' },
-    
-    
 ]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 let currentList = 'main'
 let currentMusicIndex = 0
@@ -1650,6 +1297,8 @@ let openMethodsAfterLogin = false
 bgMusic.volume = 1
 
 body.addEventListener('click', () => {
+    startViz() // visualizer needs a user click before the browser lets it touch audio
+
     if (settings.uiStyle !== 'merged' && !videoWrapper.classList.contains('custom-background')) video.play().catch(() => {})
 
     welcomeWrapper.classList.add('ok')
@@ -1657,7 +1306,7 @@ body.addEventListener('click', () => {
         bgMusic.currentTime = 0.5
         if (!panicActive) bgMusic.play().catch(() => {})
     }, 500)
-    
+
 }, { once: true })
 //super duper necessary
 bgMusic.addEventListener('ended', () => bgMusic.play())
@@ -1740,7 +1389,7 @@ function insertListItens() {
 }
 
 
-const SOCIAL_LINKS = ["goldendarkness1312@gmail.com","vohdidoo@gmail", "DISCOR-D: itmissmyfriendstrivo"]
+const SOCIAL_LINKS = ["goldendarkness1312@gmail.com","vohdidoo@gmail", "DISCOR-D: itmissmyfriendstrivo, or trivo37"]
 const SITE_RULES = [
     'Follow TOS',
     'Respect other people in Talk; do not harass, spam, or disclose private information.',
@@ -1761,14 +1410,22 @@ function showInfo(kind) {
             infoContent.append(message)
         } else {
             const list = document.createElement('ul')
-            SOCIAL_LINKS.forEach(({ label, url }) => {
+            SOCIAL_LINKS.forEach(entry => {
+                // entries can be plain strings or { label, url } objects
+                const label = typeof entry === 'string' ? entry : entry.label
+                let url = typeof entry === 'string' ? '' : entry.url
+                if (!url && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(label)) url = `mailto:${label}`
                 const item = document.createElement('li')
-                const link = document.createElement('a')
-                link.textContent = label
-                link.href = url
-                link.target = '_blank'
-                link.rel = 'noopener noreferrer'
-                item.append(link)
+                if (url) {
+                    const link = document.createElement('a')
+                    link.textContent = label
+                    link.href = url
+                    link.target = '_blank'
+                    link.rel = 'noopener noreferrer'
+                    item.append(link)
+                } else {
+                    item.textContent = label
+                }
                 list.append(item)
             })
             infoContent.append(list)
@@ -1907,6 +1564,12 @@ function showSettingsCategory(index) {
             control = document.createElement('input')
             control.type = 'checkbox'
             control.checked = Boolean(settings[setting.key])
+        } else if (setting.type === 'button') {
+            control = document.createElement('button')
+            control.type = 'button'
+            control.className = 'settings-reset-advanced'
+            control.textContent = setting.buttonLabel
+            control.addEventListener('click', setting.action)
         } else if (setting.type === 'select') {
             control = document.createElement('select')
             setting.options.forEach(([value, text]) => {
@@ -1952,6 +1615,7 @@ function showSettingsCategory(index) {
                 : setting.type === 'range' ? Number(control.value) : control.value
             saveSettings()
             applySettings()
+            applySubtitleLayout()
         }
         control.addEventListener(setting.type === 'range' || setting.type === 'textarea' ? 'input' : 'change', update)
         settingsOptions.append(row)
@@ -1960,6 +1624,7 @@ function showSettingsCategory(index) {
     const resets = {
         Appearance: { label: 'Reset theme', values: { theme: DEFAULT_SETTINGS.theme, uiStyle: DEFAULT_SETTINGS.uiStyle, accentColor: DEFAULT_SETTINGS.accentColor } },
         Background: { label: 'Reset background', values: { background: DEFAULT_SETTINGS.background, backgroundUrl: DEFAULT_SETTINGS.backgroundUrl, videoOpacity: DEFAULT_SETTINGS.videoOpacity } },
+        Subtitles: { label: 'Reset subtitle position', values: { subtitleX: null, subtitleY: null, subtitleW: DEFAULT_SETTINGS.subtitleW } },
         Advanced: { label: 'Reset advanced settings', values: ADVANCED_STYLE_DEFAULTS },
     }
     const reset = resets[category.title]
@@ -1972,6 +1637,7 @@ function showSettingsCategory(index) {
             Object.assign(settings, reset.values)
             saveSettings()
             applySettings()
+            applySubtitleLayout()
             showSettingsCategory(currentSettingsCategory)
         })
         settingsOptions.append(resetButton)
@@ -2085,6 +1751,7 @@ function openSelectedMenuItem() {
         if (musicIndex !== -1) {
             currentMusicIndex = musicIndex
             bgMusic.src = MUSIC_OPTIONS[musicIndex].url
+            loadLyrics(MUSIC_OPTIONS[musicIndex]) // fetch subtitles for the new track, if it has an lrc
             bgMusic.load()
             bgMusic.play()
             itemDescription.textContent = `Now playing: ${MUSIC_OPTIONS[musicIndex].title}`
@@ -2322,7 +1989,7 @@ function initMenuLinkOver() {
             openSelectedMenuItem()
         }
     })
- 
+
      document.querySelector('#login-cancel').addEventListener('click', () => {
         loginPanel.hidden = true
         openMethodsAfterLogin = false
@@ -2341,7 +2008,7 @@ function initMenuLinkOver() {
             loginPass.select()
             return
         }
-        
+
         finishLogin(user)
     })
 }
@@ -2428,6 +2095,216 @@ if (navigator.getBattery) {
     batteryLabel.textContent = 'Battery: unavailable'
 }
 
+/* ================= Sound visualizer + subtitles =================
+   The canvas, subtitle box and their CSS are created here, so nothing
+   needs to change in index.html or styles.css.
+
+   Subtitles: give a track in MUSIC_OPTIONS an `lrc` URL (see Iron Lotus).
+   The .lrc file is plain text with lines like  [00:13.57]some lyric
+   Move/resize the box from Settings > Subtitles > Edit subtitle box.  */
+
+const VIZ_W = 240
+const VIZ_H = 64
+const SUBTITLE_OFFSET = 0 // seconds; raise it (e.g. 0.3) if captions show up late
+const SUBTITLE_PLACEHOLDER = 'Subtitles appear here. Drag to move, drag the corner to resize.'
+
+const vizStyle = document.createElement('style')
+vizStyle.textContent = `
+#viz { position: fixed; right: 16px; bottom: 10px; width: ${VIZ_W}px; height: ${VIZ_H}px; z-index: 1; pointer-events: none; opacity: .75; }
+#subtitle { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 3; box-sizing: border-box; width: 520px; padding: 6px 14px; text-align: center; color: #fff; font: bold 20px Arial, Helvetica, sans-serif; overflow-wrap: anywhere; text-shadow: 1px 2px #000; background: #000a; pointer-events: none; }
+#subtitle.hidden { display: none; }
+#subtitle.editing { pointer-events: auto; cursor: move; touch-action: none; user-select: none; outline: 2px dashed #fff; }
+#subtitle-handle, #subtitle-done { display: none; }
+#subtitle.editing #subtitle-handle { display: block; position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; background: #fff; border: 2px solid #000; cursor: nwse-resize; touch-action: none; }
+#subtitle.editing #subtitle-done { display: block; position: absolute; right: 4px; top: 4px; padding: 2px 8px; color: #000; background: #fff; border: 2px solid #000; font: bold 12px Arial, Helvetica, sans-serif; text-shadow: none; cursor: pointer; }
+`
+document.head.append(vizStyle)
+
+const viz = document.createElement('canvas')
+viz.id = 'viz'
+viz.width = VIZ_W
+viz.height = VIZ_H
+const vizCtx = viz.getContext('2d')
+
+const subtitle = document.createElement('div')
+subtitle.id = 'subtitle'
+subtitle.classList.add('hidden')
+const subtitleText = document.createElement('span')
+const subtitleDone = document.createElement('button')
+subtitleDone.id = 'subtitle-done'
+subtitleDone.type = 'button'
+subtitleDone.textContent = 'Done'
+const subtitleHandle = document.createElement('div')
+subtitleHandle.id = 'subtitle-handle'
+subtitle.append(subtitleText, subtitleDone, subtitleHandle)
+document.body.append(viz, subtitle)
+
+let audioCtx
+let analyser
+let freqData
+
+function startViz() {
+    try {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)()
+            analyser = audioCtx.createAnalyser()
+            analyser.fftSize = 128
+            analyser.smoothingTimeConstant = 0.8
+            // an <audio> element can only be wired up once, so this stays for the whole session
+            audioCtx.createMediaElementSource(bgMusic).connect(analyser)
+            analyser.connect(audioCtx.destination)
+            freqData = new Uint8Array(analyser.frequencyBinCount)
+            drawViz()
+        }
+        audioCtx.resume()
+    } catch (error) {
+        console.warn('Visualizer unavailable:', error)
+    }
+}
+
+function drawViz() {
+    requestAnimationFrame(drawViz)
+    vizCtx.clearRect(0, 0, VIZ_W, VIZ_H)
+    if (panicActive || settings.reducedMotion || bgMusic.paused) return
+
+    analyser.getByteFrequencyData(freqData)
+    const bars = 32
+    const barWidth = VIZ_W / bars
+    vizCtx.fillStyle = settings.accentColor
+    for (let i = 0; i < bars; i++) {
+        const barHeight = (freqData[i] / 255) * VIZ_H
+        vizCtx.fillRect(i * barWidth, VIZ_H - barHeight, barWidth - 2, barHeight)
+    }
+}
+
+// --- subtitles: loading ---
+function parseLRC(text) {
+    const out = []
+    for (const raw of text.split(/\r?\n/)) {
+        const m = raw.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/)
+        if (!m) continue // skips [ar:] [ti:] header lines and blanks
+        out.push({
+            t: Number(m[1]) * 60 + parseFloat(m[2]),
+            // drops English translation notes like "(means mighty)" but keeps "(威武)"
+            text: m[3].replace(/\s*\([^)]*[A-Za-z?][^)]*\)/g, '').trim(),
+        })
+    }
+    return out.sort((a, b) => a.t - b.t)
+}
+
+async function loadLyrics(track) {
+    if (!track || !track.lrc || track.lyrics) return
+    try {
+        const response = await fetch(track.lrc)
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        track.lyrics = parseLRC(await response.text())
+    } catch (error) {
+        console.warn('Could not load lyrics:', error)
+        track.lyrics = []
+    }
+}
+
+// --- subtitles: showing ---
+let subtitleEditing = false
+
+function updateSubtitle() {
+    let text = ''
+    if (settings.showSubtitles && !panicActive && !bgMusic.paused) {
+        const lines = MUSIC_OPTIONS[currentMusicIndex]?.lyrics || []
+        const now = bgMusic.currentTime + SUBTITLE_OFFSET
+        for (const line of lines) {
+            if (line.t <= now) text = line.text
+            else break
+        }
+    }
+    if (!text && subtitleEditing) text = SUBTITLE_PLACEHOLDER
+    if (subtitleText.textContent !== text) subtitleText.textContent = text
+    subtitle.classList.toggle('hidden', !text)
+}
+setInterval(updateSubtitle, 100)
+
+// --- subtitles: position + size (saved in settings) ---
+function applySubtitleLayout() {
+    const width = Math.max(160, Math.min(Number(settings.subtitleW) || 520, window.innerWidth - 16))
+    subtitle.style.width = `${width}px`
+    subtitle.style.fontSize = `${Math.max(11, Math.round(width / 26))}px` // bigger box = bigger text
+
+    if (Number.isFinite(settings.subtitleX) && Number.isFinite(settings.subtitleY)) {
+        // keep it on screen even if the window got smaller since it was saved
+        const left = Math.min(Math.max(0, settings.subtitleX * window.innerWidth), window.innerWidth - width)
+        const top = Math.min(Math.max(0, settings.subtitleY * window.innerHeight), window.innerHeight - 40)
+        Object.assign(subtitle.style, { left: `${left}px`, top: `${top}px`, bottom: 'auto', transform: 'none' })
+    } else {
+        Object.assign(subtitle.style, { left: '50%', top: 'auto', bottom: '150px', transform: 'translateX(-50%)' })
+    }
+}
+
+function startSubtitleEdit() {
+    subtitleEditing = true
+    subtitle.classList.add('editing')
+    closeSettings() // the settings panel covers the screen, so close it to reach the box
+    updateSubtitle()
+}
+
+function stopSubtitleEdit() {
+    subtitleEditing = false
+    subtitle.classList.remove('editing')
+    saveSettings()
+    updateSubtitle()
+}
+
+let subtitleDrag = null
+
+subtitle.addEventListener('pointerdown', event => {
+    if (!subtitleEditing || event.target === subtitleDone) return
+    event.preventDefault()
+    // lock in the current spot so dragging works from the default (centered) position too
+    const rect = subtitle.getBoundingClientRect()
+    settings.subtitleX = rect.left / window.innerWidth
+    settings.subtitleY = rect.top / window.innerHeight
+    settings.subtitleW = rect.width
+    applySubtitleLayout()
+    subtitleDrag = {
+        mode: event.target === subtitleHandle ? 'resize' : 'move',
+        x: event.clientX,
+        y: event.clientY,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+    }
+    subtitle.setPointerCapture(event.pointerId)
+})
+
+subtitle.addEventListener('pointermove', event => {
+    if (!subtitleDrag) return
+    const dx = event.clientX - subtitleDrag.x
+    const dy = event.clientY - subtitleDrag.y
+    if (subtitleDrag.mode === 'move') {
+        settings.subtitleX = (subtitleDrag.left + dx) / window.innerWidth
+        settings.subtitleY = (subtitleDrag.top + dy) / window.innerHeight
+    } else {
+        settings.subtitleW = Math.max(160, Math.min(subtitleDrag.width + dx, window.innerWidth - subtitleDrag.left))
+    }
+    applySubtitleLayout()
+})
+
+function endSubtitleDrag() {
+    if (!subtitleDrag) return
+    subtitleDrag = null
+    // store where the box actually ended up (after on-screen clamping)
+    const rect = subtitle.getBoundingClientRect()
+    settings.subtitleX = rect.left / window.innerWidth
+    settings.subtitleY = rect.top / window.innerHeight
+    saveSettings()
+}
+subtitle.addEventListener('pointerup', endSubtitleDrag)
+subtitle.addEventListener('pointercancel', endSubtitleDrag)
+subtitleDone.addEventListener('click', stopSubtitleEdit)
+window.addEventListener('resize', applySubtitleLayout)
+applySubtitleLayout()
+
+loadLyrics(MUSIC_OPTIONS[currentMusicIndex])
+
 insertListItens()
 initMenuLinkOver()
 restoreSavedLogin()
@@ -2438,3 +2315,4 @@ initializeAnnouncements().catch(error => {
 
     announceStatus.textContent = `${error.message}`
 })
+
