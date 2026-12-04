@@ -268,12 +268,8 @@ async function submitUIDRequest() {
         accessStatus.textContent = 'UID submitted. Waiting for approval.'
         } catch (error) {
         const code = error?.code || 'unknown error'
-        const isPermissionDenied = code === 'PERMISSION_DENIED' || /permission_denied/i.test(error?.message || '')
-        accessStatus.textContent = isPermissionDenied
-            ? `UID request rejected by Firebase rules (${code}). No request was saved; check the approvalRequests write rule.`
-            : `Could not submit UID (${code}): ${error.message}. Retrying in 5 seconds.`
-
-        if (!isPermissionDenied) scheduleUIDRequestRetry()
+        accessStatus.textContent = `Could not submit UID (${code}): ${error.message}. Retrying in 5 seconds.`
+        scheduleUIDRequestRetry()
     } finally {
         uidRequestInProgress = false
         accessSubmit.disabled = false
@@ -624,8 +620,7 @@ const MUSIC_OPTIONS = [
     {
         title: 'Iron Lotus (Instrumental)',
         description: 'I AM FIRE, BURN THOSE WHO DARE TO CARE FOR ME',
-        // NOTE: this is the INSTRUMENTAL file. The lyrics file below is timed for the
-        // vocal version, so upload that mp3 and point `url` at it for subtitles to line up.
+        // only song has lyrics lololo
         url: `${trivoURLlink}/song/Library%20of%20Ruina%20-%20Iron%20Lotus%20(Instrumental).mp3`,
         lrc: `${trivoURLlink}/lyrics/iron-lotus.lrc`,
     },
@@ -664,12 +659,18 @@ const MUSIC_OPTIONS = [
         description: 'Lament, if you wanted me to live!',
         url: `${trivoURLlink}/lament.mp3`,
     },
+     {
+        title: 'Iron Lotus',
+        description: 'I AM FIRE',
+        url: `${trivoURLlink}/Iron%20Lotus.mp3`,
+        lrc: `${trivoURLlink}/lyrics/iron-lotus.lrc`,
+    },
 ]
 
 // crossOrigin must be set BEFORE src, otherwise the visualizer can't read the audio
 const bgMusic = new Audio()
 bgMusic.crossOrigin = 'anonymous'
-bgMusic.src = MUSIC_OPTIONS[0].url
+bgMusic.src = MUSIC_OPTIONS[2].url
 
 const ADVANCED_STYLE_DEFAULTS = {
     siteFont: 'auto',
@@ -985,7 +986,16 @@ const USERS = [
         pass:   'personeating37',
         nickname: 'Roland from library of ruina',
     },
-
+    {
+        person: 'dmario',
+        pass:   'lockedin',
+        nickname: 'Mario',
+    },
+    {
+        person: 'leirbag',
+        pass:   'neztach',
+        nickname: 'Gabriel',
+    },
     {
         person: 'furrynando',
         pass:   'gd_boy',
@@ -1008,6 +1018,7 @@ const USERS = [
         pass:   'dallas',
         nickname: 'kayden',
     },
+    
 ]
 
 // buttons for main screen i guess???
@@ -1194,7 +1205,7 @@ const METHODS_LIST = [
     },
     {
         title: 'How To Fish',
-        description: 'FISH DOWNED FISH DOWNED 50x BONUS',
+        description: 'yes yes punch the fish for cash',
         opacity: 0.65,
         rotation: '5deg',
         fetcher: `${trivoURLlink}/files/HTOF_1.html`,
@@ -1395,8 +1406,9 @@ const SITE_RULES = [
     'Respect other people in Talk; do not harass, spam, or disclose private information.',
     'Do not distribute or copy the site without the creator’s permission and credit.',
     'Choose an appropriate time and place to use the site.',
-    'Do not reveal any users name.',
+    'Do not reveal anyones real name.',
     'Swearing is allowed if it isnt directed at a user.',
+    'Do not attempt to deobfuscate any code.',
 ]
 
 function showInfo(kind) {
@@ -2095,13 +2107,7 @@ if (navigator.getBattery) {
     batteryLabel.textContent = 'Battery: unavailable'
 }
 
-/* ================= Sound visualizer + subtitles =================
-   The canvas, subtitle box and their CSS are created here, so nothing
-   needs to change in index.html or styles.css.
 
-   Subtitles: give a track in MUSIC_OPTIONS an `lrc` URL (see Iron Lotus).
-   The .lrc file is plain text with lines like  [00:13.57]some lyric
-   Move/resize the box from Settings > Subtitles > Edit subtitle box.  */
 
 const VIZ_W = 240
 const VIZ_H = 64
@@ -2310,7 +2316,7 @@ initMenuLinkOver()
 restoreSavedLogin()
 applyDevConsoleBypass()
 initializeSiteAccess()
-setInterval(verifySiteAccess, 5000)
+setInterval(verifySiteAccess, 500)
 initializeAnnouncements().catch(error => {
 
     announceStatus.textContent = `${error.message}`
