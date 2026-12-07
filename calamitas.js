@@ -659,18 +659,12 @@ const MUSIC_OPTIONS = [
         description: 'Lament, if you wanted me to live!',
         url: `${trivoURLlink}/lament.mp3`,
     },
-     {
-        title: 'Iron Lotus',
-        description: 'I AM FIRE',
-        url: `${trivoURLlink}/Iron%20Lotus.mp3`,
-        lrc: `${trivoURLlink}/lyrics/iron-lotus.lrc`,
-    },
 ]
 
 // crossOrigin must be set BEFORE src, otherwise the visualizer can't read the audio
 const bgMusic = new Audio()
 bgMusic.crossOrigin = 'anonymous'
-bgMusic.src = MUSIC_OPTIONS[2].url
+bgMusic.src = MUSIC_OPTIONS[5].url
 
 const ADVANCED_STYLE_DEFAULTS = {
     siteFont: 'auto',
@@ -685,7 +679,7 @@ const DEFAULT_SETTINGS = {
     rememberLogin: true,
     backgroundMusic: true,
     accentColor: '#68fcfe',
-    uiStyle: 'merged', //or classic
+    uiStyle: 'classic', //or classic
     videoOpacity: 100,
     largeMenu: false,
     highContrast: false,
@@ -1226,10 +1220,38 @@ const METHODS_LIST = [
     },
     {
         title: 'Moto X3M: Winter',
+        description: 'merry christmas hohoho',
+        opacity: 0.5,
+        rotation: '1deg',
+        fetcher: `${trivoURLlink}/files/X3M_W.html`,
+    },
+     {
+        title: 'Moto X3M: 1',
+        description: 'Backflip 1x! oh you exploded mihaha',
+        opacity: 0.5,
+        rotation: '-3deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/96-fix.html`,
+    },
+     {
+        title: 'Moto X3M: 2',
+        description: 'Backflip 2x! oh you exploded mihaha',
+        opacity: 0.2,
+        rotation: '4deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/97-fix2.html`,
+    },
+     {
+        title: 'Moto X3M: 3',
         description: 'Backflip 3x! oh you exploded mihaha',
         opacity: 0.5,
         rotation: '2deg',
-        fetcher: `${trivoURLlink}/files/X3M_W.html`,
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/98-fix2.html`,
+    },
+     {
+        title: 'Moto X3M: Spooky',
+        description: 'dirt bikes are scary',
+        opacity: 0.5,
+        rotation: '2deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/99-fix.html`,
     },
     {
         title: 'The Oregon Trail',
@@ -1244,6 +1266,55 @@ const METHODS_LIST = [
         opacity: 0.7,
         rotation: '-3deg',
         fetcher: `${trivoURLlink}/files/Bask.html`,
+    },
+    {
+        title: 'plant vs zombies legacy',
+        description: 'skip to one minute i hate you',
+        opacity: 0.7,
+        rotation: '-3deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/99-fix.html`,
+    },
+    {
+        title: 'flying gorilla',
+        description: 'flying gorilla',
+        opacity: 0.7,
+        rotation: '-1deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/763-fix.html`,
+    },
+    {
+        title: 'ULTRAK',
+        description: 'do u hate it all',
+        opacity: 0.9,
+        rotation: '-3deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/196-fixed.html`,
+    },
+    {
+        title: 'fnf bside',
+        description: 'sing a song or something',
+        opacity: 0.7,
+        rotation: '2deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/475-fix.html`,
+    },
+    {
+        title: 'sans simulator',
+        description: 'do you wanna have a bad tom',
+        opacity: 0.5,
+        rotation: '-5deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/472-fix2.html`,
+    },
+    {
+        title: 'CELESTE PICO',
+        description: 'chud slop version',
+        opacity: 0.5,
+        rotation: '-5deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/440-fix.html`,
+    },
+    {
+        title: 'Poly Track',
+        description: 'u cant beat urself haha',
+        opacity: 0.5,
+        rotation: '5deg',
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/123-fix2.html`,
     },
     //done
     // https://cdn.jsdelivr.net/gh/ZeldaBanana/Earglercraft-Optimized@main/EaglerCraft%201.8.8
