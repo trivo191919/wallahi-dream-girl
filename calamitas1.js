@@ -163,19 +163,47 @@ function loadFirebaseCompat(src) {
     return loading
 }
 
+async function loadFirebaseCompatWithFallback(filename) {
+    const sources = [
+        `https://www.gstatic.com/firebasejs/10.12.2/${filename}`,
+        `https://unpkg.com/firebase@10.12.2/${filename}`,
+    ]
+    let lastError
+    for (const src of sources) {
+        try {
+            await loadFirebaseCompat(src)
+            return
+        } catch (error) {
+            lastError = error
+            console.warn(`Firebase SDK source failed (${src}):`, error)
+        }
+    }
+    throw lastError || new Error(`Could not load Firebase SDK file: ${filename}`)
+}
+
 async function getFirebaseDatabase() {
     if (!firebaseReady) {
         firebaseReady = (async () => {
-            await loadFirebaseCompat('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js')
-            await loadFirebaseCompat('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js')
-            await loadFirebaseCompat('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')
+            await loadFirebaseCompatWithFallback('firebase-app-compat.js')
+            await loadFirebaseCompatWithFallback('firebase-auth-compat.js')
+            await loadFirebaseCompatWithFallback('firebase-database-compat.js')
+            // The app script only loads after source selection; pause before Firebase setup.
+            await new Promise(resolve => setTimeout(resolve, 3000))
+            if (firebase.apps.length) return firebase.app()
+            try {
+                return firebase.initializeApp(firebaseConfig)
+            } catch (error) {
+                // Another initialization may have completed while this one was starting.
+                if (firebase.apps.length) return firebase.app()
+                throw error
+            }
         })().catch(error => {
             firebaseReady = null
+            alert(error)
             throw error
         })
     }
-    await firebaseReady
-    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig)
+    const app = await firebaseReady
     return firebase.database(app)
 }
 
@@ -2381,6 +2409,7 @@ window.addEventListener('resize', applySubtitleLayout)
 applySubtitleLayout()
 
 loadLyrics(MUSIC_OPTIONS[currentMusicIndex])
+
 
 insertListItens()
 initMenuLinkOver()
