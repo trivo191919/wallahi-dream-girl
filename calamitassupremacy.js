@@ -47,6 +47,7 @@ const accessGate = document.querySelector('#access-gate')
 const accessStatus = document.querySelector('#access-status')
 const accessRetry = document.querySelector('#access-retry')
 const accessSubmit = document.querySelector('#access-submit')
+const accessReset = document.querySelector('#access-reset')
 const accessUid = document.querySelector('#access-uid')
 const accessFacts = document.querySelector('#access-facts')
 const sourceSetupPanel = document.querySelector('#source-setup')
@@ -378,6 +379,19 @@ async function initializeSiteAccess() {
 
 accessRetry.addEventListener('click', initializeSiteAccess)
 accessSubmit.addEventListener('click', submitUIDRequest)
+accessReset.addEventListener('click', async () => {
+    accessReset.disabled = true
+    accessStatus.textContent = 'Resetting your saved UID session…'
+    try {
+        const database = await getFirebaseDatabase()
+        await firebase.auth(firebase.app()).signOut()
+        database.goOffline()
+        window.location.reload()
+    } catch (error) {
+        accessStatus.textContent = `Could not reset the UID session: ${error.message}`
+        accessReset.disabled = false
+    }
+})
 document.querySelector('#talk-image-button').addEventListener('click', () => talkImageInput.click())
 document.querySelector('#talk-reply-cancel').addEventListener('click', () => {
     pendingTalkReply = null
@@ -712,7 +726,7 @@ const DEFAULT_SETTINGS = {
     largeMenu: false,
     highContrast: false,
     reducedMotion: false,
-    theme: 'default',
+    theme: 'merged',
     background: 'default',
     backgroundUrl: '',
     musicVolume: 100,
@@ -1300,7 +1314,7 @@ const METHODS_LIST = [
         description: 'skip to one minute i hate you',
         opacity: 0.7,
         rotation: '-3deg',
-        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/99-fix.html`,
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main//842.html`,
     },
     {
         title: 'flying gorilla',
@@ -1310,11 +1324,11 @@ const METHODS_LIST = [
         fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/763-fix.html`,
     },
     {
-        title: 'ULTRAK',
-        description: 'do u hate it all',
+        title: 'Sandboxels',
+        description: 'summon humans + nuclear fission = holy TCC',
         opacity: 0.9,
         rotation: '-3deg',
-        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/196-fixed.html`,
+        fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/309-fix.html`,
     },
     {
         title: 'fnf bside',
@@ -1343,6 +1357,13 @@ const METHODS_LIST = [
         opacity: 0.5,
         rotation: '5deg',
         fetcher: `https://cdn.jsdelivr.net/gh/trivo191919/html@main/123-fix2.html`,
+    },
+    {
+        title: 'Undertale',
+        description: 'Fight. Fight. Fight. Fight.',
+        opacity: 0.5,
+        rotation: '5deg',
+        fetcher: `${trivoURLlink}/files/UT.html`,
     },
     //done
     // https://cdn.jsdelivr.net/gh/ZeldaBanana/Earglercraft-Optimized@main/EaglerCraft%201.8.8
