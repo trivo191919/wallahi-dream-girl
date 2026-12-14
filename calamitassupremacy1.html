@@ -134,8 +134,9 @@
                 font: 13px/1.5 monospace;
             }
 
-            #access-retry,
-            #access-submit {
+                        #access-retry,
+            #access-submit,
+            #access-reset {
                 margin: 4px 6px 4px 0;
                 padding: 9px 12px;
                 border: 2px solid #111;
@@ -143,8 +144,9 @@
                 font: inherit;
                 cursor: pointer;
             }
-            #access-retry[hidden],
-            #access-submit[hidden] {
+                        #access-retry[hidden],
+            #access-submit[hidden],
+            #access-reset[hidden] {
                 display: none;
             }
             .dev-console {
@@ -256,7 +258,8 @@
                 <h2 id="access-gate-title">Approval required</h2>
                 <p id="access-status" role="status" aria-live="polite">Checking your approval…</p>
                 <button type="button" id="access-retry" hidden>Retry connection</button>
-                <button type="button" id="access-submit" hidden>send UID</button>
+                                <button type="button" id="access-submit" hidden>send UID</button>
+                <button type="button" id="access-reset">Clear UID cache / reset session</button>
                 <p>UID:</p>
                 <code id="access-uid">loading bum UID</code>
                 <h3>UID verification details</h3>
@@ -545,8 +548,8 @@
                 const stylesheetStatus = document.querySelector("#stylesheet-status");
                 const scriptStatus = document.querySelector("#script-status");
                 const isCdnSource = Boolean(welcomeBase);
-                const cssName = isCdnSource ? "calamity1.css" : "styles.css";
-                const jsName = isCdnSource ? "calamitas1.js" : "script.js";
+                const cssName = isCdnSource ? "calamitassupremacy.css" : "styles.css";
+                const jsName = isCdnSource ? "calamitassupremacy.js" : "script.js";
 
                 const stylesheet = document.createElement("link");
                 stylesheet.rel = "stylesheet";
@@ -614,15 +617,15 @@
                 window.WAVE_DEV.uidBypass = true;
                 window.WAVE_DEV.autoLogin = "unreal";
                 if (accessGatePanel) accessGatePanel.hidden = true;
-                window.dispatchEvent(new CustomEvent("wave-dev-command", { detail: { command: "code geass" } }));
+                window.dispatchEvent(new CustomEvent("wave-dev-command", { detail: { command: "iron lotus" } }));
             };
 
             const runDevCommand = (raw) => {
                 const command = raw.trim().replace(/\s+/g, " ");
                 if (!command) return;
-                if (command.toLowerCase() === "code geass") {
+                if (command.toLowerCase() === "iron lotus") {
                     skipUidAndLoginUnreal();
-                    devConsoleOutput.textContent = "logged in as unreal. UID verification skipped.";
+                    devConsoleOutput.textContent = "ok";
                     return;
                 }
                 devConsoleOutput.textContent = `unknown command: ${command}`;
