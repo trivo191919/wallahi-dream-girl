@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Subnautica</title>
+  <base href="https://cdn.jsdelivr.net/gh/trivo191919/Something@main/">
+  <title>Unity Web Player | Subnautica</title>
   <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/trivo191919/Something@main/TemplateData/favicon.ico">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/trivo191919/Something@main/TemplateData/style.css">
   <style>
@@ -57,7 +58,7 @@
   </div>
 
   <section id="download-panel" aria-live="polite">
-    <h2>WAVE//LOADING</h2>
+    <h2>Downloading game files</h2>
     <div class="download-metrics">
       <span id="download-speed">Speed: calculating…</span>
       <span id="download-eta">ETA: calculating…</span>
@@ -68,7 +69,8 @@
   </section>
 
   <script>
-    const buildUrl = "https://cdn.jsdelivr.net/gh/trivo191919/Something@main/Build";
+    const assetBaseUrl = "https://cdn.jsdelivr.net/gh/trivo191919/Something@main/";
+    const buildUrl = `${assetBaseUrl}Build`;
     const canvas = document.querySelector("#unity-canvas");
     const loadingStatus = document.querySelector("#unity-loading-status");
     const downloadPanel = document.querySelector("#download-panel");
@@ -247,7 +249,7 @@
           dataUrl: URL.createObjectURL(new Blob(dataParts, { type: "application/octet-stream" })),
           frameworkUrl,
           codeUrl: URL.createObjectURL(new Blob(wasmParts, { type: "application/wasm" })),
-          streamingAssetsUrl: "StreamingAssets",
+          streamingAssetsUrl: `${assetBaseUrl}StreamingAssets`,
           companyName: "Unknown Worlds",
           productName: "Subnautica",
           productVersion: "1.22.83031",
