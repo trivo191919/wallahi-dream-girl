@@ -161,7 +161,15 @@
       fileRows.set(name, { detail, downloaded: 0, expected: 0, status: "waiting" });
     }
 
-    async function fetchFile(name, mimeType = "application/octet-stream") {
+    let fetchQueue = Promise.resolve();
+
+    function fetchFile(name, mimeType = "application/octet-stream") {
+      const request = fetchQueue.then(() => fetchFileNow(name, mimeType));
+      fetchQueue = request.catch(() => {});
+      return request;
+    }
+
+    async function fetchFileNow(name, mimeType = "application/octet-stream") {
       const row = fileRows.get(name);
       currentFile = name;
       row.status = "loading";
