@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subnautica</title>
+  <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/trivo191919/Something@main/TemplateData/favicon.ico">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/trivo191919/Something@main/TemplateData/style.css">
+  <style>
+    #download-panel {
+      position: fixed;
+      z-index: 10;
+      top: 16px;
+      right: 16px;
+      width: min(380px, calc(100vw - 32px));
+      max-height: min(82vh, 680px);
+      overflow: auto;
+      box-sizing: border-box;
+      padding: 16px;
+      color: #e8f2f4;
+      background: rgba(8, 20, 27, .96);
+      border: 1px solid #3e6672;
+      border-radius: 8px;
+      box-shadow: 0 8px 28px #0008;
+      font: 13px/1.45 system-ui, sans-serif;
+    }
+    #download-panel h2 { margin: 0 0 10px; font-size: 16px; }
+    #download-panel .download-metrics { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: #b9d1d7; }
+    #download-overall { height: 6px; margin-bottom: 12px; overflow: hidden; background: #253b43; border-radius: 4px; }
+    #download-overall-fill { width: 0; height: 100%; background: #42c5b5; transition: width .15s; }
+    #download-total { margin: -6px 0 10px; color: #b9d1d7; font-size: 11px; }
+    #download-files { margin: 0; padding: 0; list-style: none; }
+    #download-files li { position: relative; margin: 0; padding: 5px 0 5px 20px; }
+    #download-files li::before { position: absolute; left: 5px; top: 0; bottom: 0; content: ""; border-left: 1px solid #55717a; }
+    #download-files li::after { position: absolute; left: 5px; top: 15px; width: 10px; content: ""; border-top: 1px solid #55717a; }
+    #download-files li:last-child::before { bottom: auto; height: 15px; }
+    .file-name { overflow-wrap: anywhere; }
+    .file-detail { display: block; min-height: 18px; color: #9db6bd; font-size: 11px; }
+    #unity-warning { display: none; }
+    @media (max-width: 600px) { #download-panel { top: 8px; right: 8px; width: calc(100vw - 16px); } }
+  </style>
+</head>
+<body>
+  <div id="unity-container" class="unity-desktop">
+    <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+    <div id="unity-loading-bar">
+      <div id="unity-logo"></div>
+      <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+      <div id="unity-loading-status">Preparing game files…</div>
+    </div>
+    <div id="unity-warning"></div>
+    <div id="unity-footer">
+      <div id="unity-logo-title-footer"></div>
+      <div id="unity-fullscreen-button"></div>
+      <div id="unity-build-title">Subnautica</div>
+    </div>
+  </div>
+
+  <section id="download-panel" aria-live="polite">
+    <h2>WAVE//LOADING</h2>
+    <div class="download-metrics">
+      <span id="download-speed">Speed: calculating…</span>
+      <span id="download-eta">ETA: calculating…</span>
+    </div>
+    <div id="download-overall"><div id="download-overall-fill"></div></div>
+    <div id="download-total">Total downloaded: 0 B</div>
+    <ul id="download-files"></ul>
+  </section>
+
+  <script>
+    const buildUrl = "https://cdn.jsdelivr.net/gh/trivo191919/Something@main/Build";
+    const canvas = document.querySelector("#unity-canvas");
+    const loadingStatus = document.querySelector("#unity-loading-status");
+    const downloadPanel = document.querySelector("#download-panel");
+    const speedDisplay = document.querySelector("#download-speed");
+    const etaDisplay = document.querySelector("#download-eta");
+    const overallFill = document.querySelector("#download-overall-fill");
+    const totalDisplay = document.querySelector("#download-total");
+    const filesList = document.querySelector("#download-files");
+    const fileNames = [
+      "SubnauticaPort.loader.js",
+      "SubnauticaPort.framework.js",
+      ...Array.from({ length: 4 }, (_, index) => `SubnauticaPort.data.part${index + 1}`),
+      ...Array.from({ length: 4 }, (_, index) => `SubnauticaPort.wasm.part${index + 1}`)
+    ];
+    const fileRows = new Map();
+    const fileSizes = new Map();
+    const startedAt = performance.now();
+    let totalDownloaded = 0;
+    let currentFile = "";
+
+    function showError(message) {
+      const warning = document.querySelector("#unity-warning");
+      warning.textContent = message;
+      warning.style.cssText = "display:block;background:#8b1e1e;color:white;padding:10px;";
+      loadingStatus.textContent = "Game failed to load.";
+      downloadPanel.style.display = "block";
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return "calculating…";
+      const units = ["B", "KB", "MB", "GB"];
+      let value = bytes;
+      let unit = 0;
+      while (value >= 1000 && unit < units.length - 1) {
+        value /= 1000;
+        unit++;
+      }
+      return `${value.toFixed(unit ? 1 : 0)} ${units[unit]}`;
+    }
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "calculating…";
+      const wholeSeconds = Math.ceil(seconds);
+      const minutes = Math.floor(wholeSeconds / 60);
+      const remainder = wholeSeconds % 60;
+      return minutes ? `${minutes}m ${remainder}s` : `${remainder}s`;
+    }
+
+    function estimateTotalBytes() {
+      const known = [...fileSizes.values()];
+      if (!known.length) return 0;
+      const average = known.reduce((sum, size) => sum + size, 0) / known.length;
+      return Math.max(totalDownloaded, fileNames.reduce((sum, name) => sum + (fileSizes.get(name) ?? average), 0));
+    }
+
+    function updateDownloadDisplay() {
+      const elapsed = Math.max((performance.now() - startedAt) / 1000, 0.1);
+      const bytesPerSecond = totalDownloaded / elapsed;
+      const expectedTotal = estimateTotalBytes();
+      const remaining = Math.max(0, expectedTotal - totalDownloaded);
+
+      speedDisplay.textContent = `Speed: ${formatBytes(bytesPerSecond)}/s`;
+      etaDisplay.textContent = `ETA: ${bytesPerSecond > 0 ? formatTime(remaining / bytesPerSecond) : "calculating…"}`;
+      const allLoaded = fileNames.every((name) => fileRows.get(name)?.status === "done");
+      totalDisplay.textContent = allLoaded
+        ? `Total downloaded: ${formatBytes(totalDownloaded)}`
+        : `Total downloaded: ${formatBytes(totalDownloaded)} / ~${formatBytes(expectedTotal)} estimated`;
+      if (expectedTotal > 0) {
+        overallFill.style.width = `${Math.min(100, totalDownloaded / expectedTotal * 100)}%`;
+      }
+
+      const row = fileRows.get(currentFile);
+      if (row && row.status !== "done") {
+        row.detail.textContent = `${formatBytes(row.downloaded)}${row.expected ? ` / ${formatBytes(row.expected)}` : ""} · downloading`;
+      }
+    }
+
+    for (const name of fileNames) {
+      const item = document.createElement("li");
+      const label = document.createElement("span");
+      label.className = "file-name";
+      label.textContent = name;
+      const detail = document.createElement("span");
+      detail.className = "file-detail";
+      detail.textContent = "Waiting";
+      item.append(label, detail);
+      filesList.appendChild(item);
+      fileRows.set(name, { detail, downloaded: 0, expected: 0, status: "waiting" });
+    }
+
+    async function fetchFile(name, mimeType = "application/octet-stream") {
+      const row = fileRows.get(name);
+      currentFile = name;
+      row.status = "loading";
+      row.downloaded = 0;
+      row.detail.textContent = "Connecting…";
+      loadingStatus.textContent = `Loading ${name}…`;
+
+      const response = await fetch(`${buildUrl}/${name}`);
+      if (!response.ok) throw new Error(`Could not load ${name} (${response.status})`);
+      const contentLength = Number(response.headers.get("content-length"));
+      if (Number.isFinite(contentLength) && contentLength > 0) {
+        row.expected = contentLength;
+        fileSizes.set(name, contentLength);
+      }
+      updateDownloadDisplay();
+
+      const chunks = [];
+      if (response.body) {
+        const reader = response.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          row.downloaded += value.byteLength;
+          totalDownloaded += value.byteLength;
+          updateDownloadDisplay();
+        }
+      } else {
+        const buffer = await response.arrayBuffer();
+        chunks.push(new Uint8Array(buffer));
+        row.downloaded = buffer.byteLength;
+        totalDownloaded += buffer.byteLength;
+        updateDownloadDisplay();
+      }
+
+      row.expected = row.downloaded;
+      fileSizes.set(name, row.downloaded);
+      row.status = "done";
+      row.detail.textContent = `${formatBytes(row.downloaded)} · loaded`;
+      updateDownloadDisplay();
+      return new Blob(chunks, { type: mimeType });
+    }
+
+    function addScript(url) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not start the Unity loader script."));
+        document.body.appendChild(script);
+      });
+    }
+
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      const viewport = document.createElement("meta");
+      viewport.name = "viewport";
+      viewport.content = "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
+      document.head.appendChild(viewport);
+      document.querySelector("#unity-container").className = "unity-mobile";
+      canvas.className = "unity-mobile";
+    } else {
+      document.querySelector("#unity-container").className = "unity-mobile unity-fill";
+      canvas.className = "unity-mobile unity-fill";
+    }
+
+    document.querySelector("#unity-loading-bar").style.display = "block";
+
+    async function startGame() {
+      try {
+        const loaderBlob = await fetchFile("SubnauticaPort.loader.js", "text/javascript");
+        const frameworkBlob = await fetchFile("SubnauticaPort.framework.js", "text/javascript");
+        const dataParts = [];
+        for (let part = 1; part <= 4; part++) {
+          dataParts.push(await fetchFile(`SubnauticaPort.data.part${part}`));
+        }
+        const wasmParts = [];
+        for (let part = 1; part <= 4; part++) {
+          wasmParts.push(await fetchFile(`SubnauticaPort.wasm.part${part}`));
+        }
+
+        const loaderUrl = URL.createObjectURL(loaderBlob);
+        const frameworkUrl = URL.createObjectURL(frameworkBlob);
+        const config = {
+          arguments: [],
+          dataUrl: URL.createObjectURL(new Blob(dataParts, { type: "application/octet-stream" })),
+          frameworkUrl,
+          codeUrl: URL.createObjectURL(new Blob(wasmParts, { type: "application/wasm" })),
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Unknown Worlds",
+          productName: "Subnautica",
+          productVersion: "1.22.83031",
+          showBanner: showError
+        };
+
+        if (!/[?&]quality=high/.test(location.search)) {
+          config.devicePixelRatio = /[?&]quality=low/.test(location.search) ? 0.5 : 0.75;
+        }
+
+        downloadPanel.style.display = "none";
+        loadingStatus.textContent = "Starting game…";
+        await addScript(loaderUrl);
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = `${100 * progress}%`;
+        }).then((instance) => {
+          window.unityInstance = instance;
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          document.querySelector("#unity-fullscreen-button").onclick = () => instance.SetFullscreen(1);
+        }).catch((error) => showError(error.message || String(error)));
+      } catch (error) {
+        showError(error.message || String(error));
+      }
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
