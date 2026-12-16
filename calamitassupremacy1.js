@@ -166,8 +166,8 @@ function loadFirebaseCompat(src) {
 
 async function loadFirebaseCompatWithFallback(filename) {
     const sources = [
-        `https://www.gstatic.com/firebasejs/10.12.2/${filename}`,
-        `https://unpkg.com/firebase@10.12.2/${filename}`,
+        `https://www.gstatic.com/firebasejs/13.5.1/${filename}`,
+        `https://unpkg.com/firebase@13.5.1/${filename}`,
     ]
     let lastError
     for (const src of sources) {
@@ -189,7 +189,7 @@ async function getFirebaseDatabase() {
             await loadFirebaseCompatWithFallback('firebase-auth-compat.js')
             await loadFirebaseCompatWithFallback('firebase-database-compat.js')
             // The app script only loads after source selection; pause before Firebase setup.
-            await new Promise(resolve => setTimeout(resolve, 3000))
+            await new Promise(resolve => setTimeout(resolve, 1000))
             if (firebase.apps.length) return firebase.app()
             try {
                 return firebase.initializeApp(firebaseConfig)
@@ -1120,6 +1120,13 @@ const MENU_LINKS = [
 // for every eight methods, make it so a thing pops up to switch pages like a ">" or "<" to go to the next page and show the other content
 //slop list of games or something idk ill think about it later
 const METHODS_LIST = [
+     {
+        title: 'SUBNAUTICA(TEST)',
+        description: 'do NOT go to the aurora...',
+        opacity: 1,
+        rotation: '-3deg',
+        fetcher: `${trivoURLlink}/files/subna2.html`,
+    },
     {
         title: 'WATERWORKS',
         description: 'go civil',
